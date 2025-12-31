@@ -1,0 +1,420 @@
+openapi: 3.0.3
+info:
+  title: API
+  version: 1.0.0
+  contact: {}
+paths:
+  /config/version.json:
+    get:
+      operationId: get~version
+      summary: >-
+        Status endpoint, returns the current status of the service, as well as
+        the version, gir_rev and build id
+      description: >-
+        so its easier for the consumer to see if the service have been updated
+        or not. This method is used in the<br>kubernetes live checks too so its
+        very important.
+      responses:
+        default:
+          description: OK
+
+  '/v1/company/{resource_uuid}/vehicles':
+    get:
+      operationId: get~person.all_vehicles
+      summary: Get all vehicles registered to a company / customer.
+      parameters:
+        - name: resource_uuid
+          schema:
+            type: string
+          required: true
+          in: path
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    uuid:
+                      type: string
+                    end_of_life:
+                      type: number
+                      format: float
+                      nullable: true
+                    created:
+                      type: string
+                      format: date-time
+                    updated:
+                      type: string
+                      format: date-time
+                    name:
+                      type: string
+                    owner_uuid:
+                      type: string
+                      nullable: true
+                    supplier_uuid:
+                      type: string
+                      nullable: true
+                    ads_supplier_uuid:
+                      type: string
+                      nullable: true
+                    active_mapping_uuid:
+                      type: string
+                      nullable: true
+                    note:
+                      type: string
+                      nullable: true
+                    operation_lifecycle:
+                      type: string
+                      enum:
+                        - active
+                        - inactive
+                        - decommisioned
+                    vehicle_type:
+                      type: string
+                      enum:
+                        - adastec_simulator
+                        - adastec_karsan_atak
+                        - unknown
+                    vehicle_features:
+                      type: array
+                      items:
+                        type: string
+                        enum:
+                          - remote_assist_read_only
+                          - remote_assist_control
+                          - vehicle_responsibility
+                          - on_demand_dispatch
+                          - road_user_interface
+                          - remote_driving
+                          - dynamic_routes
+                          - operator_induced_vehicle_stops
+                      nullable: true
+          description: Default Response
+        '500':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  i18n_key:
+                    type: string
+                  status_code:
+                    type: integer
+                    format: int32
+                  extra:
+                    type: object
+                    properties:
+                      request_id:
+                        type: string
+                      time:
+                        type: string
+                        format: date-time
+          description: Default Response
+      description: >
+
+        This function retrieves all vehicles for a company or a person based on
+        sharing and ownership definitions in
+
+        the database.
+
+
+        You can filter on **'operation_lifecycle'** where valid filter options
+        are:
+
+        - **null**: for no filter (default).
+
+        - **'active'**: for vehicles that is defined as active vehicles in
+        operation.
+
+        - **'inactive'**: for vehicles that is defined as active but currently
+        out of operation.
+
+        - **'decommisioned'**: for vehicles that has been taken out of operation
+        and is not to be activated again.
+
+  '/v1/vehicle/{resource_uuid}/mapping-groups':
+    get:
+      operationId: get~vehicles.mapping_groups
+      summary: Mapping Groups for the vehicle (configured routes)
+      parameters:
+        - name: resource_uuid
+          schema:
+            type: string
+          required: true
+          in: path
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    uuid:
+                      type: string
+                    end_of_life:
+                      type: number
+                      format: float
+                    created:
+                      type: string
+                      format: date-time
+                    updated:
+                      type: string
+                      format: date-time
+                    provider_id:
+                      type: string
+                      nullable: true
+                    name:
+                      type: string
+                    description:
+                      type: string
+                    features:
+                      type: array
+                      items:
+                        type: string
+                      nullable: true
+                    virtual:
+                      type: boolean
+                    language_override:
+                      type: string
+                      nullable: true
+          description: Default Response
+        '500':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  i18n_key:
+                    type: string
+                  status_code:
+                    type: integer
+                    format: int32
+                  extra:
+                    type: object
+                    properties:
+                      request_id:
+                        type: string
+                      time:
+                        type: string
+                        format: date-time
+          description: Default Response
+  '/v1/vehicle/{resource_uuid}/mapping-group/{group_uuid}':
+    get:
+      operationId: get~mapping_group.get_full_config
+      summary: Get full route config with stops and geometry
+      parameters:
+        - name: resource_uuid
+          schema:
+            type: string
+          required: true
+          in: path
+        - name: group_uuid
+          schema:
+            type: string
+          required: true
+          in: path
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mapping_group:
+                    type: object
+                    properties:
+                      uuid:
+                        type: string
+                      end_of_life:
+                        type: number
+                        format: float
+                      created:
+                        type: string
+                        format: date-time
+                      updated:
+                        type: string
+                        format: date-time
+                      provider_id:
+                        type: string
+                        nullable: true
+                      name:
+                        type: string
+                      description:
+                        type: string
+                      features:
+                        type: array
+                        items:
+                          type: string
+                        nullable: true
+                      virtual:
+                        type: boolean
+                      language_override:
+                        type: string
+                        nullable: true
+                  waypoints:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        uuid:
+                          type: string
+                        end_of_life:
+                          type: number
+                          format: float
+                        created:
+                          type: string
+                          format: date-time
+                        updated:
+                          type: string
+                          format: date-time
+                        provider_id:
+                          type: string
+                          nullable: true
+                  geometry:
+                    type: object
+          description: Default Response
+        '404':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  i18n_key:
+                    type: string
+                  status_code:
+                    type: integer
+                    format: int32
+                  extra:
+                    type: object
+                    properties:
+                      request_id:
+                        type: string
+                      time:
+                        type: string
+                        format: date-time
+          description: Default Response
+
+  '/v1/vehicle/{resource_uuid}/workload':
+    post:
+      operationId: post~vehicles.workflow
+      summary: Request work on a vehicle. Workload updates should appear on vehicles telemetry data.
+      parameters:
+        - name: resource_uuid
+          schema:
+            type: string
+          required: true
+          in: path
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    workflow_uuid:
+                      type: string
+                    created:
+                      type: string
+                      format: date-time
+          description: Default Response
+        '500':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  i18n_key:
+                    type: string
+                  status_code:
+                    type: integer
+                    format: int32
+                  extra:
+                    type: object
+                    properties:
+                      request_id:
+                        type: string
+                      time:
+                        type: string
+                        format: date-time
+          description: Default Response
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pickup_waypoint_uuid:
+                  type: string
+                dropoff_waypoint_uuid:
+                  type: string
+  '/v1/vehicle/{resource_uuid}/workload/{workload_uuid}':
+    delete:
+      operationId: delete~vehicles.workflow
+      summary: Cancel work on a vehicle.
+      parameters:
+        - name: resource_uuid
+          schema:
+            type: string
+          required: true
+          in: path
+        - name: workload_uuid
+          schema:
+            type: string
+          required: true
+          in: path
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    workflow_uuid:
+                      type: string
+                    deleted:
+                      type: string
+                      format: date-time
+          description: Default Response
+        '500':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  i18n_key:
+                    type: string
+                  status_code:
+                    type: integer
+                    format: int32
+                  extra:
+                    type: object
+                    properties:
+                      request_id:
+                        type: string
+                      time:
+                        type: string
+                        format: date-time
+          description: Default Response
+
+tags: []
+servers: []
+security: []
